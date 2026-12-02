@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## Unreleased
+
+- Require OmniAuth 2.3.1 or newer (host checks for Sign-in with Slack callbacks)
+- Require omniauth-oauth2 1.10.1 or newer and oauth2 2.1.0 or newer
+
 ## 2.0.2 (2026-12-02)
 
 - Fix Sign-in with Slack when the app is mounted under a path prefix

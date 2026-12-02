@@ -28,15 +28,15 @@ Gem::Specification.new do |gem|
   gem.required_ruby_version = ">= 3.4"
   gem.require_paths = ["lib"]
 
-  gem.add_runtime_dependency "omniauth", "~> 2.0"
-  gem.add_runtime_dependency "omniauth-oauth2", "~> 1.8"
-  gem.add_runtime_dependency "oauth2", "~> 2.0", ">= 2.0.25"
+  gem.add_runtime_dependency "omniauth", "~> 2.0", ">= 2.3.1"
+  gem.add_runtime_dependency "omniauth-oauth2", "~> 1.8", ">= 1.10.1"
+  gem.add_runtime_dependency "oauth2", "~> 2.0", ">= 2.1.0"
   gem.add_runtime_dependency "base64"
 
   gem.add_development_dependency "rake", "~> 13"
   gem.add_development_dependency "rspec", "~> 3"
   gem.add_development_dependency "pry", "~> 0.15"
-  gem.add_development_dependency "polyrun", ">= 2.2.9"
+  gem.add_development_dependency "polyrun", ">= 3.2.0"
   gem.add_development_dependency "bundler-audit", "~> 0.9"
   gem.add_development_dependency "bigdecimal"
   gem.add_development_dependency "ostruct"

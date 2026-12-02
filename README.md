@@ -59,7 +59,7 @@ Add the following to your `config/initializers/devise.rb`:
   )
 ```
 
-Keep OmniAuth's state checks enabled and use the registered callback URL for both authorization and token exchange.
+Keep OmniAuth's state checks enabled and use the registered callback URL for both authorization and token exchange. Prefer a fixed `redirect_uri` (as in the example) or set `OmniAuth.config.full_host` / `OmniAuth.config.allowed_hosts` so forged Host headers cannot shape the Slack callback URL.
 
 ### Scopes and workspaces
 
