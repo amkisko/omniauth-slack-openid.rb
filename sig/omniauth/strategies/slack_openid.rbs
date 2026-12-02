@@ -2,6 +2,7 @@ module OmniAuth
   module Strategies
     class SlackOpenid < OmniAuth::Strategies::OAuth2
       AUTH_OPTIONS: Array[Symbol]
+      USER_INFO_PATH: String
 
       class INFO_DATA < Struct
         attr_reader user_id: String?
@@ -42,6 +43,8 @@ module OmniAuth
       private
 
       def fetch_and_validate_user_info: () -> Hash[String, untyped]
+
+      def valid_identifier?: (untyped value) -> bool
     end
   end
 end

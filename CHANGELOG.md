@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 2.0.2 (2026-12-02)
+
+- Fix Sign-in with Slack when the app is mounted under a path prefix
+- Keep configured workspace and scopes when a sign-in request supplies nested parameters
+- Reject non-string or blank workspace and user identifiers from Slack userInfo
+- Document supported runtimes: CI-tested CRuby/MRI 3.4 and 4.0; best-effort JRuby, TruffleRuby, and other implementations that can install the runtime dependencies and run OmniAuth/Rack; Ruby older than 3.4 and Spinel AOT not supported
+- Document workspace selection, scope isolation, PKCE, and token rotation for Sign-in with Slack hosts
+
 ## 2.0.1 (2026-07-19)
 
 - Omit `info[:email]` unless Slack reports `email_verified: true` (unverified email stays on `extra`)

@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    omniauth-slack-openid (2.0.1)
+    omniauth-slack-openid (2.0.2)
       base64
       oauth2 (~> 2.0, >= 2.0.25)
       omniauth (~> 2.0)

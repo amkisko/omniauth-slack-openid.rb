@@ -1,0 +1,21 @@
+name: Slack OIDC discovery
+
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: "23 6 * * 2"
+
+permissions:
+  contents: read
+
+jobs:
+  discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ruby/setup-ruby@7f797815d8adceb1c412e7abefdd1ab4abc47a5f # v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+      - run: bundle exec ruby -Ilib usr/reports/slack_oidc_discovery.rb

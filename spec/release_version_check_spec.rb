@@ -62,4 +62,83 @@ RSpec.describe ReleaseVersionCheck do
       end
     end
   end
+
+  describe ".require_changelog_notes!" do
+    it "returns the body under the version heading" do
+      Dir.mktmpdir do |dir|
+        path = File.join(dir, "CHANGELOG.md")
+        File.write(path, <<~MD)
+          # CHANGELOG
+          ## 2.0.2 (2026-11-03)
+          - ship notes
+          ## 2.0.1
+          - older
+        MD
+
+        expect(described_class.require_changelog_notes!(version: "2.0.2", path: path))
+          .to eq("- ship notes\n")
+      end
+    end
+
+    it "aborts when notes are missing" do
+      Dir.mktmpdir do |dir|
+        path = File.join(dir, "CHANGELOG.md")
+        File.write(path, "# CHANGELOG\n## 2.0.2\n## 2.0.1\n- older\n")
+
+        expect {
+          expect {
+            described_class.require_changelog_notes!(version: "2.0.2", path: path)
+          }.to output(/release requires/).to_stderr
+        }.to raise_error(SystemExit)
+      end
+    end
+  end
+
+  describe ".rubygems_platform_digests" do
+    it "treats a missing gem name as no published platforms" do
+      allow(described_class).to receive(:http_get_response)
+        .with("https://rubygems.org/api/v1/versions/omniauth-slack-openid.json")
+        .and_return([404, "This rubygem could not be found.\n"])
+      allow(described_class).to receive(:http_get_response)
+        .with("https://rubygems.org/info/omniauth-slack-openid")
+        .and_return([404, "Not Found"])
+
+      expect(described_class.rubygems_platform_digests("0.0.1", "omniauth-slack-openid")).to eq({})
+    end
+
+    it "returns digests for the requested version" do
+      body = JSON.generate([
+        {"number" => "2.0.1", "platform" => "ruby", "sha" => "abc"},
+        {"number" => "2.0.0", "platform" => "ruby", "sha" => "old"}
+      ])
+      allow(described_class).to receive(:http_get_response)
+        .with("https://rubygems.org/api/v1/versions/omniauth-slack-openid.json")
+        .and_return([200, body])
+
+      expect(described_class.rubygems_platform_digests("2.0.1", "omniauth-slack-openid")).to eq("ruby" => "abc")
+    end
+
+    it "falls back to the compact index when versions.json still returns 404 after publish" do
+      allow(described_class).to receive(:http_get_response)
+        .with("https://rubygems.org/api/v1/versions/omniauth-slack-openid.json")
+        .and_return([404, "This rubygem could not be found.\n"])
+      allow(described_class).to receive(:http_get_response)
+        .with("https://rubygems.org/info/omniauth-slack-openid")
+        .and_return([200, <<~INFO])
+          ---
+          2.0.1 |checksum:3a37b4b1b29e8993dd1f402bbd595bd088727b06d39881eac15d7899804ac759,ruby:>= 3.4,created_at:2026-12-01T18:10:33Z
+        INFO
+
+      expect(described_class.rubygems_platform_digests("2.0.1", "omniauth-slack-openid"))
+        .to eq("ruby" => "3a37b4b1b29e8993dd1f402bbd595bd088727b06d39881eac15d7899804ac759")
+    end
+
+    it "aborts when RubyGems cannot be reached" do
+      allow(described_class).to receive(:http_get_response)
+        .and_return([nil, nil])
+
+      expect { described_class.rubygems_platform_digests("2.0.1", "omniauth-slack-openid") }
+        .to raise_error(SystemExit) { |error| expect(error.status).to eq(1) }
+    end
+  end
 end

@@ -1,7 +1,10 @@
-.PHONY: release lint test audit
+.PHONY: release release-build lint test audit
 
 release:
 	ruby usr/bin/release.rb
+
+release-build:
+	ruby usr/bin/release.rb --build-only
 
 lint:
 	bundle exec rubocop
@@ -16,4 +19,5 @@ audit:
 	done
 
 test: lint
-	bundle exec polyrun parallel-rspec --workers 5 --merge-failures -c polyrun.yml
+	POLYRUN_WORKER_OUTPUT_ROUTING=1 POLYRUN_WORKER_OUTPUT_PREFIX=0 \
+		bundle exec polyrun parallel-rspec --workers 5 --merge-failures -c polyrun.yml

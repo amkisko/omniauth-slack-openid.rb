@@ -24,6 +24,27 @@ jobs:
       - name: Run lint
         run: make lint
 
+      - name: Measure RubyGem build time
+        run: |
+          started_at=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
+          /usr/bin/time -p gem build --output "$RUNNER_TEMP/omniauth-slack-openid.gem"
+          finished_at=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
+          printf 'metric=build_wall_seconds tool=time started_at=%s finished_at=%s repository=%s run=%s/%s workflow=%s job=%s step=gem-build-time runner=ubuntu-latest/%s\n' \
+            "$started_at" "$finished_at" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" \
+            "$GITHUB_WORKFLOW" "$GITHUB_JOB" "$RUNNER_ARCH"
+
+      - name: Check RubyGem transfer size
+        env:
+          GEM_DELIVERY_MAX_BYTES: "12288"
+        run: |
+          started_at=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
+          bytes=$(wc -c < "$RUNNER_TEMP/omniauth-slack-openid.gem")
+          finished_at=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
+          printf 'metric=transfer_bytes tool=wc value=%d ceiling=%s started_at=%s finished_at=%s repository=%s run=%s/%s workflow=%s job=%s step=gem-transfer-size runner=ubuntu-latest/%s\n' \
+            "$bytes" "$GEM_DELIVERY_MAX_BYTES" "$started_at" "$finished_at" "$GITHUB_REPOSITORY" \
+            "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_WORKFLOW" "$GITHUB_JOB" "$RUNNER_ARCH"
+          test "$bytes" -le "$GEM_DELIVERY_MAX_BYTES"
+
   test:
     runs-on: ubuntu-latest
 

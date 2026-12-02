@@ -1,10 +1,15 @@
+# frozen_string_literal: true
+
 require "omniauth/strategies/oauth2"
 
 module OmniAuth
   module Strategies
     class SlackOpenid < OmniAuth::Strategies::OAuth2
       AUTH_OPTIONS = %i[scope team].freeze
+      USER_INFO_PATH = "/api/openid.connect.userInfo"
 
+      # keyword_init stays explicit so keyword construction matches call sites on alternate engines.
+      # rubocop:disable Style/RedundantStructKeywordInit
       INFO_DATA = Struct.new(
         :user_id,
         :team_id,
@@ -16,8 +21,10 @@ module OmniAuth
         :family_name,
         :locale,
         :team_name,
-        :team_domain
+        :team_domain,
+        keyword_init: true
       )
+      # rubocop:enable Style/RedundantStructKeywordInit
 
       option :name, "slack_openid"
       option :client_options,
@@ -77,15 +84,16 @@ module OmniAuth
 
       def authorize_params
         super.tap do |params|
+          request_params = request.params
           AUTH_OPTIONS.each do |key|
-            value = request.params[key.to_s]
-            params[key] = value if value && !value.to_s.empty?
+            value = request_params[key.to_s]
+            params[key] = value if value.is_a?(String) && !value.empty?
           end
         end
       end
 
       def callback_url
-        options.redirect_uri || (full_host + script_name + callback_path)
+        options.redirect_uri || (full_host + callback_path)
       end
 
       def raw_info
@@ -95,7 +103,7 @@ module OmniAuth
       private
 
       def fetch_and_validate_user_info
-        response = access_token.get("/api/openid.connect.userInfo").parsed
+        response = access_token.get(USER_INFO_PATH).parsed
         unless response.is_a?(Hash) && response["ok"] == true
           error = response.is_a?(Hash) ? response["error"] : nil
           raise CallbackError.new(
@@ -104,9 +112,9 @@ module OmniAuth
           )
         end
 
-        team_id = response["https://slack.com/team_id"].to_s
-        user_id = response["https://slack.com/user_id"].to_s
-        if team_id.empty? || user_id.empty?
+        team_id = response["https://slack.com/team_id"]
+        user_id = response["https://slack.com/user_id"]
+        unless valid_identifier?(team_id) && valid_identifier?(user_id)
           raise CallbackError.new(
             :invalid_credentials,
             "Slack userInfo missing team_id or user_id"
@@ -114,6 +122,10 @@ module OmniAuth
         end
 
         response
+      end
+
+      def valid_identifier?(value)
+        value.is_a?(String) && value.match?(/[^[:space:]]/)
       end
     end
   end

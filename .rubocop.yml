@@ -58,7 +58,8 @@ RSpec/RepeatedExample:
   Enabled: false
 
 RSpec/DescribeClass:
-  Exclude: []
+  Exclude:
+    - spec/release_spec.rb
 
 RSpec/VerifiedDoubles:
   Enabled: false
