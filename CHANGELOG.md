@@ -1,15 +1,12 @@
 # CHANGELOG
 
-## Unreleased
-
-- Require OmniAuth 2.3.1 or newer (host checks for Sign-in with Slack callbacks)
-- Require omniauth-oauth2 1.10.1 or newer and oauth2 2.1.0 or newer
-
 ## 2.0.2 (2026-12-02)
 
 - Fix Sign-in with Slack when the app is mounted under a path prefix
 - Keep configured workspace and scopes when a sign-in request supplies nested parameters
 - Reject non-string or blank workspace and user identifiers from Slack userInfo
+- Require OmniAuth 2.3.1 or newer (host checks for Sign-in with Slack callbacks)
+- Require omniauth-oauth2 1.10.1 or newer and oauth2 2.1.0 or newer
 - Document supported runtimes: CI-tested CRuby/MRI 3.4 and 4.0; best-effort JRuby, TruffleRuby, and other implementations that can install the runtime dependencies and run OmniAuth/Rack; Ruby older than 3.4 and Spinel AOT not supported
 - Document workspace selection, scope isolation, PKCE, and token rotation for Sign-in with Slack hosts
 

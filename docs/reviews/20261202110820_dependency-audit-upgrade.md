@@ -39,7 +39,7 @@
 ## Next
 
 - hardening episode: engineering-audit then pressure-benchmarking on Sign-in with Slack Rack path (`lib/omniauth/strategies/slack_openid.rb`, `usr/reports/siws_pressure.rb`) after hosts pick up OmniAuth 2.4 / oauth2 2.1.
-- Cut a release that carries the new runtime floors and CHANGELOG Unreleased bullets when ready.
+- Deliver `2.0.2` (floors folded into that unreleased cut) after prepare checks pass.
 - When `standard` allows `rubocop ~> 1.92`, bump `rubocop-rspec` to 3.11.0.
 
 ## Source

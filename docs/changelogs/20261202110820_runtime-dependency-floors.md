@@ -14,12 +14,12 @@
 ## Effects
 
 - Security advisories on omniauth, rack, and rack-protection clear under `bundler-audit` on every lockfile.
-- Product CHANGELOG gains Unreleased bullets for the new runtime floors.
+- Product CHANGELOG carries the new runtime floors under `## 2.0.2` (folded from Unreleased because `2.0.2` was not yet published).
 - Full review record: [docs/reviews/20261202110820_dependency-audit-upgrade.md](../reviews/20261202110820_dependency-audit-upgrade.md).
 
 ## Next
 
-- Publish a release that includes the Unreleased CHANGELOG bullets.
+- Deliver `2.0.2` with `make release` after prepare checks pass on a clean worktree.
 
 ## Source
 
